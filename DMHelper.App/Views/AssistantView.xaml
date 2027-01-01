@@ -1,0 +1,41 @@
+<UserControl x:Class="DMHelper.App.Views.AssistantView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:DMHelper.Core.Services;assembly=DMHelper.Core">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="30"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Dice" Style="{StaticResource HeaderTextStyle}"/>
+            <WrapPanel DockPanel.Dock="Top">
+                <Button Content="d4" Command="{Binding RollCommand}" CommandParameter="1d4" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="d6" Command="{Binding RollCommand}" CommandParameter="1d6" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="d8" Command="{Binding RollCommand}" CommandParameter="1d8" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="d10" Command="{Binding RollCommand}" CommandParameter="1d10" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="d12" Command="{Binding RollCommand}" CommandParameter="1d12" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="d20" Command="{Binding RollCommand}" CommandParameter="1d20" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="d100" Command="{Binding RollCommand}" CommandParameter="1d100" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+            </WrapPanel>
+            <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Content="Roll" Command="{Binding RollCommand}" IsDefault="True" Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,10"/>
+                <TextBox Text="{Binding Expression, UpdateSourceTrigger=PropertyChanged}"/>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Style="{StaticResource BodyTextStyle}" Foreground="#FF8A80"/>
+            <ListBox ItemsSource="{Binding Rolls}" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="16"/>
+        </DockPanel>
+
+        <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="Names" Style="{StaticResource HeaderTextStyle}"/>
+            <WrapPanel DockPanel.Dock="Top">
+                <Button Content="Character" Command="{Binding GenerateNameCommand}" CommandParameter="{x:Static services:NameKind.Character}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="Place" Command="{Binding GenerateNameCommand}" CommandParameter="{x:Static services:NameKind.Place}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+                <Button Content="Tavern" Command="{Binding GenerateNameCommand}" CommandParameter="{x:Static services:NameKind.Tavern}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8"/>
+            </WrapPanel>
+            <ListBox ItemsSource="{Binding Names}" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="16"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

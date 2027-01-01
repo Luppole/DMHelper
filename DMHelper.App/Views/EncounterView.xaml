@@ -1,0 +1,34 @@
+<UserControl x:Class="DMHelper.App.Views.EncounterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Encounter builder" Style="{StaticResource HeaderTextStyle}"/>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <TextBlock Text="Party size" Style="{StaticResource BodyTextStyle}" Margin="0,5,5,0"/>
+            <TextBox Text="{Binding PartySize, UpdateSourceTrigger=PropertyChanged}" Width="50" Margin="0,0,20,10"/>
+            <TextBlock Text="Party level" Style="{StaticResource BodyTextStyle}" Margin="0,5,5,0"/>
+            <TextBox Text="{Binding PartyLevel, UpdateSourceTrigger=PropertyChanged}" Width="50" Margin="0,0,0,10"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,15,0,0">
+            <Button Content="Add monster" Command="{Binding AddMonsterCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"/>
+            <Button Content="Remove" Command="{Binding RemoveMonsterCommand}" Style="{StaticResource DangerButtonStyle}" Margin="0,0,30,0"/>
+            <Button Content="Send to combat tracker" Command="{Binding SendToCombatCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,15,0,0">
+            <TextBlock Text="{Binding Difficulty}" Style="{StaticResource HeaderTextStyle}" Margin="0"/>
+            <TextBlock Text="{Binding Details}" Style="{StaticResource BodyTextStyle}"/>
+        </StackPanel>
+
+        <DataGrid ItemsSource="{Binding Monsters}" SelectedItem="{Binding SelectedMonster}" CanUserAddRows="False" CanUserDeleteRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Monster" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Challenge rating" Binding="{Binding ChallengeRating}" Width="130"/>
+                <DataGridTextColumn Header="Count" Binding="{Binding Count}" Width="80"/>
+                <DataGridTextColumn Header="HP each" Binding="{Binding HitPoints}" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

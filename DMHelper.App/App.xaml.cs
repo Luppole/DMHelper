@@ -1,96 +1,77 @@
-﻿using System;
-using System.Configuration;
-using System.Data;
 using System.IO;
 using System.Windows;
+using DMHelper.App.Services;
+using DMHelper.Core.Services;
+using DMHelper.Core.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using DMHelper.App.Services;
-using DMHelper.App.ViewModels;
-using DMHelper.App.Models;
 
 namespace DMHelper.App;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
 public partial class App : Application
 {
-    private ServiceProvider _serviceProvider;
-    private IConfiguration _configuration;
-
-    public App()
-    {
-        try
-        {
-            _configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .Build();
-
-            var services = new ServiceCollection();
-            ConfigureServices(services);
-            _serviceProvider = services.BuildServiceProvider();
-
-            // Handle unhandled exceptions
-            AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
-            {
-                MessageBox.Show($"An unhandled exception occurred: {e.ExceptionObject}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            };
-
-            DispatcherUnhandledException += (sender, e) =>
-            {
-                MessageBox.Show($"An unhandled exception occurred: {e.Exception}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                e.Handled = true;
-            };
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error during application startup: {ex}", "Startup Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown();
-        }
-    }
-
-    private void ConfigureServices(IServiceCollection services)
-    {
-        try
-        {
-            // Register configuration
-            services.AddSingleton<IConfiguration>(_configuration);
-
-            // Services
-            services.AddSingleton<FirebaseService>();
-            services.AddSingleton<CampaignService>();
-
-            // ViewModels
-            services.AddTransient<CampaignViewModel>();
-            services.AddTransient<MainWindowViewModel>();
-
-            // Views
-            services.AddTransient<MainWindow>();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error configuring services: {ex}", "Configuration Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            throw;
-        }
-    }
+    private ServiceProvider? _services;
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        base.OnStartup(e);
+
+        DispatcherUnhandledException += (_, args) =>
+        {
+            MessageBox.Show(args.Exception.Message, "DM Helper", MessageBoxButton.OK, MessageBoxImage.Error);
+            args.Handled = true;
+        };
+
         try
         {
-            base.OnStartup(e);
-
-            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-            mainWindow.DataContext = _serviceProvider.GetRequiredService<MainWindowViewModel>();
-            mainWindow.Show();
+            _services = ConfigureServices();
+            var viewModel = _services.GetRequiredService<MainWindowViewModel>();
+            new MainWindow { DataContext = viewModel }.Show();
+            viewModel.Campaign.LoadCommand.Execute(null);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"An error occurred while starting the application: {ex}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown();
+            MessageBox.Show($"DM Helper could not start. {ex.Message}", "DM Helper", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
         }
     }
-}
 
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _services?.Dispose();
+        base.OnExit(e);
+    }
+
+    private static ServiceProvider ConfigureServices()
+    {
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true)
+            .Build();
+
+        var services = new ServiceCollection();
+        services.AddSingleton(CreateStore(configuration));
+        services.AddSingleton<IConfirmation, MessageBoxConfirmation>();
+        services.AddSingleton(_ => new DiceRoller());
+        services.AddSingleton(_ => new NameGenerator());
+        services.AddSingleton<CampaignViewModel>();
+        services.AddSingleton<CombatTrackerViewModel>();
+        services.AddSingleton<EncounterViewModel>();
+        services.AddSingleton<AssistantViewModel>();
+        services.AddSingleton<MainWindowViewModel>();
+        return services.BuildServiceProvider();
+    }
+
+    private static ICampaignStore CreateStore(IConfiguration configuration)
+    {
+        if (string.Equals(configuration["Storage"], "Firebase", StringComparison.OrdinalIgnoreCase))
+        {
+            var url = configuration["Firebase:DatabaseUrl"]
+                ?? throw new InvalidOperationException("Set Firebase:DatabaseUrl in appsettings.json.");
+            return new FirebaseCampaignStore(url, configuration["Firebase:BasePath"] ?? "dmhelper");
+        }
+
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        return new JsonCampaignStore(Path.Combine(documents, "DMHelper", "Campaigns"));
+    }
+}
