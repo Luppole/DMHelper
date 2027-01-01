@@ -1,72 +1,45 @@
-# D&D Dungeon Master Assistant Suite
+# DM Helper
 
-A comprehensive Windows application to help Dungeon Masters run their D&D games more efficiently.
+A Windows desktop app that helps Dungeon Masters prepare and run fifth edition games. It works offline and needs no account.
+
+[![Build](https://github.com/Luppole/DMHelper/actions/workflows/build.yml/badge.svg)](https://github.com/Luppole/DMHelper/actions/workflows/build.yml)
+
+![The combat tracker, with initiative order, hit points and the current turn highlighted](docs/screenshots/combat.png)
 
 ## Features
 
-### Campaign Manager
-- Campaign organization with session planning and notes
-- NPC database with personality traits, stats, and relationship tracking
-- Location management with interactive maps
-- Timeline tracking for story progression
+- **Campaigns**: keep session notes, NPCs, locations and players for each campaign.
+- **Combat tracker**: roll initiative, step through turns and rounds, and track hit points and conditions. Dead monsters are skipped, and downed players still get their turn.
+- **Encounter builder**: add monsters by challenge rating and see how hard the fight is for your party, then send them to the combat tracker.
+- **Dice and names**: roll notation like `2d6+1d4-1`, and generate names for characters, places and taverns.
 
-### Combat Tracker
-- Initiative tracker with auto-sorting
-- HP/status effect tracking for monsters and players
-- Integrated dice roller with attack/damage calculation
-- Condition timer countdown (e.g., spell durations)
+| Campaigns | Encounter builder | Dice and names |
+| :-- | :-- | :-- |
+| ![Campaign notes](docs/screenshots/campaigns.png) | ![Encounter difficulty](docs/screenshots/encounter.png) | ![Dice rolls and generated names](docs/screenshots/dice-and-names.png) |
 
-### Dynamic Encounter Builder
-- Monster database with CR filtering and customization
-- Encounter difficulty calculator based on party level/size
-- Random encounter generation based on environment
-- Treasure generator with appropriate CR rewards
+## Run it
 
-### Real-time Assistant
-- Rules reference with quick search functionality
-- Name generator for NPCs, locations, taverns
-- Ambient sound integration with customizable playlists
-- Weather and time of day simulation
+You need Windows 10 or later and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-### Player-facing Display
-- Secondary screen support for player-visible information
-- Combat stats visible to players (initiative order, etc.)
-- Map sharing with fog of war functionality
-- Display art and handouts with annotation capabilities
+```
+git clone https://github.com/Luppole/DMHelper.git
+cd DMHelper
+dotnet run --project DMHelper.App
+```
 
-## Technical Requirements
+## Where campaigns are stored
 
-- Windows 10 or later
-- .NET 8 Runtime
-- Minimum 4GB RAM
-- 1GB free disk space
+Each campaign is a JSON file in `Documents\DMHelper\Campaigns`, so you can back it up or share it.
 
-## Development Setup
+To use a Firebase Realtime Database instead, set `Storage` to `Firebase` in `DMHelper.App/appsettings.json` and set `DatabaseUrl` to your database. The app does not sign in, so the database rules must allow access, and anyone with the address could then read or change the campaigns.
 
-1. Install .NET 8 SDK
-2. Clone the repository
-3. Open the solution in Visual Studio 2022 or later
-4. Restore NuGet packages
-5. Build and run the application
+## Code
 
-## Project Structure
+| Project | What it holds |
+| :-- | :-- |
+| `DMHelper.Core` | Models, rules, storage and view models, with no Windows dependency |
+| `DMHelper.App` | The WPF window and screens |
+| `DMHelper.Core.Tests` | Tests for the rules and view models, which run on any system |
+| `DMHelper.App.Tests` | Opens every screen, on Windows only |
 
-- `DMHelper.App`: Main WPF application
-  - `Models`: Data models and entities
-  - `ViewModels`: MVVM view models
-  - `Views`: XAML views and user controls
-  - `Services`: Business logic and services
-  - `Data`: Database context and repositories
-
-## Contributing
-
-This project is open for contributions. Please follow these guidelines:
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details. 
+Run the tests with `dotnet test`.
