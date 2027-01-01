@@ -94,4 +94,14 @@ public class Player
 
     [JsonProperty("level")]
     public int Level { get; set; } = 1;
+
+    [JsonProperty("maxHitPoints")]
+    public int MaxHitPoints { get; set; } = 10;
+
+    [JsonProperty("initiativeBonus")]
+    public int InitiativeBonus { get; set; }
+
+    /// <summary>The name of the character, or of the player when the character has none yet.</summary>
+    [JsonIgnore]
+    public string DisplayName => (string.IsNullOrWhiteSpace(CharacterName) ? Name : CharacterName).Trim();
 }
