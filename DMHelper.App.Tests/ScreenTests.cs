@@ -20,6 +20,8 @@ public class ScreenTests
             var campaign = new Campaign { Name = "The Sunken Crown", Description = "A drowned kingdom is rising, and someone wants its throne." };
             campaign.Sessions.Add(new Session { SessionNumber = 1, Title = "Low tide", Notes = "The party finds the first stair." });
             campaign.Sessions.Add(new Session { SessionNumber = 2, Title = "The bell tower", Notes = "Who rang it?" });
+            campaign.Players.Add(new Player { Name = "Ann", CharacterName = "Mira", Race = "Elf", Class = "Wizard", Level = 3, MaxHitPoints = 17, InitiativeBonus = 2 });
+            campaign.Players.Add(new Player { Name = "Bo", CharacterName = "Tobin", Race = "Human", Class = "Fighter", Level = 3, MaxHitPoints = 28, InitiativeBonus = 1 });
             var second = new Campaign { Name = "Ashes of Oakfall" };
             return Task.FromResult<IReadOnlyList<Campaign>>(new[] { campaign, second });
         }
@@ -53,15 +55,22 @@ public class ScreenTests
         encounter.Monsters.Add(new MonsterGroup { Name = "Goblin", ChallengeRating = "1/4", Count = 3, HitPoints = 7 });
         encounter.Monsters.Add(new MonsterGroup { Name = "Ogre", ChallengeRating = "2", HitPoints = 59 });
         encounter.SendToCombatCommand.Execute(null);
-        foreach (var hero in new[] { "Mira", "Tobin" })
-        {
-            combat.NewName = hero;
-            combat.NewHitPoints = 24;
-            combat.NewIsPlayer = true;
-            combat.AddCombatantCommand.Execute(null);
-        }
+        main.SendPartyToCombatCommand.Execute(null);
         combat.RollInitiativeCommand.Execute(null);
         combat.StartEncounterCommand.Execute(null);
+
+        // Mira is dying, Tobin concentrates and the ogre is poisoned.
+        combat.SelectedCombatant = combat.Combatants.Single(c => c.Name == "Mira");
+        combat.Amount = 17;
+        combat.DamageCommand.Execute(null);
+        combat.RollDeathSaveCommand.Execute(null);
+        combat.SelectedCombatant = combat.Combatants.Single(c => c.Name == "Tobin");
+        combat.Condition = "Concentrating";
+        combat.AddConditionCommand.Execute(null);
+        combat.SelectedCombatant = combat.Combatants.Single(c => c.Name == "Ogre");
+        combat.Condition = "Poisoned";
+        combat.ConditionTurns = 3;
+        combat.AddConditionCommand.Execute(null);
         foreach (var roll in new[] { "1d20+5", "2d6+3", "8d6" })
             assistant.RollCommand.Execute(roll);
         foreach (var kind in Enum.GetValues<NameKind>())
@@ -73,7 +82,13 @@ public class ScreenTests
         Check(window, main, campaigns, "campaigns");
         // A tab header that shows its content instead of its title would be a grid.
         Assert.Null(FindDescendant<System.Windows.Controls.Primitives.TabPanel, System.Windows.Controls.DataGrid>(window));
+        FindDescendant<Window, System.Windows.Controls.TabControl>(window, inside: true)!.SelectedIndex = 3;
+        Check(window, main, campaigns, "players");
+        var party = FindButton(window, "Send party to combat tracker")!;
+        Assert.Same(main.SendPartyToCombatCommand, party.Command);
+
         Check(window, main, combat, "combat");
+        Assert.Same(combat.UndoCommand, FindButton(window, "Undo")!.Command);
         Check(window, main, encounter, "encounter");
         Check(window, main, assistant, "dice-and-names");
 
@@ -109,6 +124,20 @@ public class ScreenTests
             if (child is System.Windows.Controls.UserControl view && ReferenceEquals(view.DataContext, viewModel))
                 return view;
             if (FindView(child, viewModel) is { } found)
+                return found;
+        }
+
+        return null;
+    }
+
+    private static System.Windows.Controls.Button? FindButton(DependencyObject root, string content)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is System.Windows.Controls.Button button && Equals(button.Content, content))
+                return button;
+            if (FindButton(child, content) is { } found)
                 return found;
         }
 
