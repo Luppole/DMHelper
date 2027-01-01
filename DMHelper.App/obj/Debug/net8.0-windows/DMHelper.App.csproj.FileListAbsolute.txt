@@ -1,7 +1,0 @@
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\DMHelper.App.csproj.AssemblyReference.cache
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\MainWindow.g.cs
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\Views\CampaignView.g.cs
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\App.g.cs
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\DMHelper.App_MarkupCompile.cache
-C:\Users\itama\Desktop\DMHelper\DMHelper.App\obj\Debug\net8.0-windows\DMHelper.App_MarkupCompile.lref
