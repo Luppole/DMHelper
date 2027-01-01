@@ -40,7 +40,7 @@
             <Button Content="Roll death save" Command="{Binding RollDeathSaveCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,30,10"/>
             <TextBlock Text="Condition" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" Margin="0,0,5,10"/>
             <ComboBox ItemsSource="{Binding CommonConditions}" Text="{Binding Condition, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" Width="130" VerticalContentAlignment="Center" Margin="0,0,10,10"/>
-            <TextBlock Text="Turns (0 = no end)" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" Margin="0,0,5,10"/>
+            <TextBlock Text="Turns" ToolTip="0 means that it has no end" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" Margin="0,0,5,10"/>
             <TextBox Text="{Binding ConditionTurns, UpdateSourceTrigger=PropertyChanged}" Width="40" Margin="0,0,10,10"/>
             <Button Content="Add condition" Command="{Binding AddConditionCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,10"/>
         </WrapPanel>
@@ -49,7 +49,7 @@
             <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsDown}" Value="True">
+                        <DataTrigger Binding="{Binding IsOut}" Value="True">
                             <Setter Property="Opacity" Value="0.5"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsCurrentTurn}" Value="True">
