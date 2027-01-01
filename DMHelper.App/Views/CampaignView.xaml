@@ -71,15 +71,22 @@
                     </DataGrid>
                 </TabItem>
                 <TabItem Header="Players">
-                    <DataGrid ItemsSource="{Binding SelectedCampaign.Players}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Player" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Character" Binding="{Binding CharacterName}" Width="*"/>
-                            <DataGridTextColumn Header="Race" Binding="{Binding Race}" Width="120"/>
-                            <DataGridTextColumn Header="Class" Binding="{Binding Class}" Width="120"/>
-                            <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="60"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="Send party to combat tracker" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Command="{Binding DataContext.SendPartyToCombatCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Style="{StaticResource PrimaryButtonStyle}"/>
+                        <DataGrid ItemsSource="{Binding SelectedCampaign.Players}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Player" Binding="{Binding Name}" Width="*" MinWidth="70"/>
+                                <DataGridTextColumn Header="Character" Binding="{Binding CharacterName}" Width="*" MinWidth="80"/>
+                                <DataGridTextColumn Header="Race" Binding="{Binding Race}" Width="80"/>
+                                <DataGridTextColumn Header="Class" Binding="{Binding Class}" Width="80"/>
+                                <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="50"/>
+                                <DataGridTextColumn Header="Max HP" Binding="{Binding MaxHitPoints}" Width="65"/>
+                                <DataGridTextColumn Header="Initiative" Binding="{Binding InitiativeBonus}" Width="75"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
                 </TabItem>
             </TabControl>
         </DockPanel>

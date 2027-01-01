@@ -40,10 +40,16 @@ public class CombatTrackerTests
         Add("Cleric", 10, isPlayer: true);
         _combat.StartEncounterCommand.Execute(null);
         _combat.Combatants[1].Damage(99);
-        _combat.Combatants[2].Damage(99);
+        _combat.Combatants[2].Damage(10);
 
         _combat.NextTurnCommand.Execute(null);
         Assert.Equal("Cleric", Current);
+
+        _combat.Combatants[2].Damage(99);
+        _combat.NextTurnCommand.Execute(null);
+        _combat.NextTurnCommand.Execute(null);
+        Assert.Equal("Hero", Current);
+        Assert.Equal(3, _combat.Round);
     }
 
     [Fact]

@@ -8,8 +8,11 @@ A Windows desktop app that helps Dungeon Masters prepare and run fifth edition g
 
 ## Features
 
-- **Campaigns**: keep session notes, NPCs, locations and players for each campaign.
-- **Combat tracker**: roll initiative, step through turns and rounds, and track hit points and conditions. Dead monsters are skipped, and downed players still get their turn.
+- **Campaigns**: keep session notes, NPCs, locations and players for each campaign, and send the whole party to the combat tracker with one button.
+- **Combat tracker**: roll initiative, step through turns and rounds, and track hit points.
+  - Conditions can have a number of turns, which counts down by itself.
+  - Downed players roll death saves, and dead ones are skipped. Damage reminds you of concentration.
+  - Every step can be undone with Ctrl+Z, and the fight is still there after you close the app.
 - **Encounter builder**: add monsters by challenge rating and see how hard the fight is for your party, then send them to the combat tracker.
 - **Dice and names**: roll notation like `2d6+1d4-1`, and generate names for characters, places and taverns.
 
@@ -29,7 +32,7 @@ dotnet run --project DMHelper.App
 
 ## Where campaigns are stored
 
-Each campaign is a JSON file in `Documents\DMHelper\Campaigns`, so you can back it up or share it.
+Each campaign is a JSON file in `Documents\DMHelper\Campaigns`, so you can back it up or share it. The current fight is in `Documents\DMHelper\combat.json`.
 
 To use a Firebase Realtime Database instead, set `Storage` to `Firebase` in `DMHelper.App/appsettings.json` and set `DatabaseUrl` to your database. The app does not sign in, so the database rules must allow access, and anyone with the address could then read or change the campaigns.
 

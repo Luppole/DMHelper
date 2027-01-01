@@ -10,6 +10,9 @@ namespace DMHelper.App;
 
 public partial class App : Application
 {
+    private static readonly string DataFolder =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "DMHelper");
+
     private ServiceProvider? _services;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -27,6 +30,7 @@ public partial class App : Application
             _services = ConfigureServices();
             var viewModel = _services.GetRequiredService<MainWindowViewModel>();
             new MainWindow { DataContext = viewModel }.Show();
+            viewModel.Combat.Load();
             viewModel.Campaign.LoadCommand.Execute(null);
         }
         catch (Exception ex)
@@ -51,6 +55,7 @@ public partial class App : Application
 
         var services = new ServiceCollection();
         services.AddSingleton(CreateStore(configuration));
+        services.AddSingleton<ICombatStore>(new JsonCombatStore(Path.Combine(DataFolder, "combat.json")));
         services.AddSingleton<IConfirmation, MessageBoxConfirmation>();
         services.AddSingleton(_ => new DiceRoller());
         services.AddSingleton(_ => new NameGenerator());
@@ -71,7 +76,6 @@ public partial class App : Application
             return new FirebaseCampaignStore(url, configuration["Firebase:BasePath"] ?? "dmhelper");
         }
 
-        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        return new JsonCampaignStore(Path.Combine(documents, "DMHelper", "Campaigns"));
+        return new JsonCampaignStore(Path.Combine(DataFolder, "Campaigns"));
     }
 }
